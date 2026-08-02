@@ -134,7 +134,7 @@ export const wheelRewards = [
   "Chocolate",
   "One Treat",
   "Unlimited Goss",
-  "Movie Night",
+  "Aesthetic Day",
   "Pizza",
 ];
 

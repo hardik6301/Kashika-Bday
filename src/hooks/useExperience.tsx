@@ -10,7 +10,7 @@ import {
 } from "react";
 import {
   CONFIG,
-  SCROLLABLE_STEPS,
+  LOCKED_OVERFLOW_STEPS,
   STEP_ORDER,
   type StepId,
 } from "@/data/config";
@@ -43,7 +43,7 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<Toast>(null);
   const [eggs, setEggs] = useState<Record<string, boolean>>({});
 
-  const canScroll = SCROLLABLE_STEPS.includes(step);
+  const canScroll = !LOCKED_OVERFLOW_STEPS.includes(step);
 
   const showToast = useCallback((message: string) => {
     const id = Date.now();

@@ -27,7 +27,7 @@ export function WishJar() {
   const [active, setActive] = useState<string | null>(null);
 
   return (
-    <SectionShell className="overflow-hidden bg-[radial-gradient(circle_at_center,#ffeaf2,#f7f1ff)] px-4 py-16">
+    <SectionShell className="overflow-x-hidden bg-[radial-gradient(circle_at_center,#ffeaf2,#f7f1ff)] px-4 py-16">
       <FloatingHearts />
       <div className="relative z-10 mx-auto w-full max-w-lg text-center">
         <h2 className="font-[family-name:var(--font-display)] text-4xl md:text-5xl">

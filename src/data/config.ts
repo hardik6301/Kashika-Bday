@@ -55,17 +55,13 @@ export const STEP_ORDER: StepId[] = [
   "final",
 ];
 
-/** Steps tall enough to need page scroll */
-export const SCROLLABLE_STEPS: StepId[] = [
-  "passport",
-  "memoryField",
-  "search",
-  "carousel",
-  "letter",
-  "roast",
-  "compliments",
-  "quiz",
-  "wishes",
-  "wall",
-  "video",
-];
+/**
+ * Full-screen steps that should NOT scroll (pin / loading).
+ * Everything else is scrollable so mobile content below the fold stays reachable.
+ */
+export const LOCKED_OVERFLOW_STEPS: StepId[] = ["lock", "loading"];
+
+/** @deprecated use LOCKED_OVERFLOW_STEPS — kept for clarity in older imports */
+export const SCROLLABLE_STEPS: StepId[] = STEP_ORDER.filter(
+  (s) => !LOCKED_OVERFLOW_STEPS.includes(s)
+);

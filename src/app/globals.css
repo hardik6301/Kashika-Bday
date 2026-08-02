@@ -163,8 +163,26 @@ body {
 body {
   min-height: 100dvh;
   overflow-x: hidden;
-  overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Visible, thin scrollbar on scrollable pages (esp. mobile WebKit) */
+html {
+  scrollbar-gutter: stable;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--rose) 45%, transparent);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 img,

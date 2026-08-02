@@ -9,7 +9,7 @@ export function MemoryCarousel() {
   return (
     <SectionShell
       center={false}
-      className="relative overflow-hidden bg-[radial-gradient(circle_at_top,#2a1824,#120e16)] px-3 py-10 text-white sm:px-4 md:py-16"
+      className="relative overflow-x-hidden bg-[radial-gradient(circle_at_top,#2a1824,#120e16)] px-3 py-10 text-white sm:px-4 md:py-16"
     >
       <StickerScatter set="wall" density="light" />
       <div className="relative z-10 mx-auto w-full max-w-5xl">

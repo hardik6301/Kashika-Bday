@@ -30,7 +30,7 @@ export function BirthdayScreen() {
   }, []);
 
   return (
-    <SectionShell className="overflow-hidden bg-[radial-gradient(circle_at_top,#ffe4ec,transparent_45%),linear-gradient(180deg,#fff8fb,#fff1f5)] px-6">
+    <SectionShell className="overflow-x-hidden bg-[radial-gradient(circle_at_top,#ffe4ec,transparent_45%),linear-gradient(180deg,#fff8fb,#fff1f5)] px-6">
       <Confetti
         ref={confettiRef}
         manualstart

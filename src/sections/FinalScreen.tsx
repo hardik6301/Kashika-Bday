@@ -32,7 +32,7 @@ export function FinalScreen() {
 
   return (
     <AuroraBackground className="min-h-[100dvh]">
-      <SectionShell className="relative overflow-hidden bg-transparent px-4 sm:px-6">
+      <SectionShell className="relative overflow-x-hidden bg-transparent px-4 sm:px-6">
         <Confetti
           ref={confettiRef}
           manualstart

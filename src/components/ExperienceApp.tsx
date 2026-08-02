@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
+import { useEffect } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SoftMusic } from "@/components/SoftMusic";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -58,6 +59,13 @@ export function ExperienceApp() {
   const { step, canScroll, musicOn, toggleMusic } = useExperience();
   const Active = STEPS[step];
 
+  // Always start each step at the top so lower content isn't already scrolled away
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" in window ? "instant" : "auto" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [step]);
+
   return (
     <ErrorBoundary>
       <SmoothScroll enabled={canScroll}>
@@ -74,8 +82,12 @@ export function ExperienceApp() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.35 }}
-              className="min-h-[100dvh]"
+              transition={{ duration: 0.3 }}
+              className={
+                canScroll
+                  ? "min-h-[100dvh] pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))]"
+                  : "min-h-[100dvh]"
+              }
             >
               <Active />
             </motion.div>

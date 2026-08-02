@@ -4,7 +4,8 @@ import Lenis from "lenis";
 import { useEffect, type ReactNode } from "react";
 
 /**
- * Smooth scroll on desktop only — native scroll is smoother/faster on mobile.
+ * Enables page scrolling when needed.
+ * Uses native scroll on mobile; Lenis on desktop for polish.
  */
 export function SmoothScroll({
   children,
@@ -23,21 +24,32 @@ export function SmoothScroll({
     if (!enabled) {
       html.style.overflow = "hidden";
       body.style.overflow = "hidden";
+      html.style.height = "100%";
+      body.style.height = "100%";
       return () => {
         html.style.overflow = "";
         body.style.overflow = "";
+        html.style.height = "";
+        body.style.height = "";
       };
     }
 
+    // Allow vertical scrolling so bottom CTAs are reachable
     html.style.overflow = "";
+    html.style.overflowY = "auto";
+    html.style.height = "";
     body.style.overflow = "";
     body.style.overflowY = "auto";
+    body.style.height = "";
+    body.style.overscrollBehaviorY = "contain";
 
     if (mobile) {
       return () => {
         html.style.overflow = "";
+        html.style.overflowY = "";
         body.style.overflow = "";
         body.style.overflowY = "";
+        body.style.overscrollBehaviorY = "";
       };
     }
 
@@ -56,8 +68,10 @@ export function SmoothScroll({
       cancelAnimationFrame(frame);
       lenis.destroy();
       html.style.overflow = "";
+      html.style.overflowY = "";
       body.style.overflow = "";
       body.style.overflowY = "";
+      body.style.overscrollBehaviorY = "";
     };
   }, [enabled]);
 

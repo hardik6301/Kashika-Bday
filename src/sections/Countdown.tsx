@@ -16,7 +16,7 @@ export function Countdown() {
   }, [next]);
 
   return (
-    <SectionShell className="overflow-hidden bg-[radial-gradient(circle_at_top,#1b2438,#07090f)] px-6 text-white">
+    <SectionShell className="overflow-x-hidden bg-[radial-gradient(circle_at_top,#1b2438,#07090f)] px-6 text-white">
       {[...Array(28)].map((_, i) => (
         <motion.span
           key={i}

@@ -15,7 +15,7 @@ export function GridPaper({
   return (
     <div
       className={cn(
-        "relative min-h-[100dvh] w-full overflow-hidden bg-[var(--cream)]",
+        "relative min-h-[100dvh] w-full overflow-x-hidden bg-[var(--cream)]",
         className
       )}
     >

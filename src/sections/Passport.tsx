@@ -56,7 +56,7 @@ export function Passport() {
   }, []);
 
   return (
-    <SectionShell className="relative overflow-hidden bg-[radial-gradient(circle_at_15%_10%,#ffe0ec,transparent_40%),radial-gradient(circle_at_90%_20%,#e8d5f2,transparent_35%),linear-gradient(180deg,#fff7fb,#fff1e8)] px-4 py-12 md:py-16">
+    <SectionShell className="relative overflow-x-hidden bg-[radial-gradient(circle_at_15%_10%,#ffe0ec,transparent_40%),radial-gradient(circle_at_90%_20%,#e8d5f2,transparent_35%),linear-gradient(180deg,#fff7fb,#fff1e8)] px-4 py-12 md:py-16">
       <StickerScatter set="passport" density="normal" />
 
       <div className="relative z-10 mx-auto w-full max-w-lg">
