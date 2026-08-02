@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMedia";
 
 const hearts = Array.from({ length: 14 }, (_, i) => ({
   id: i,
@@ -20,7 +21,13 @@ export function FloatingHearts({
   className?: string;
   dense?: boolean;
 }) {
-  const items = dense ? hearts : hearts.slice(0, 8);
+  const mobile = useIsMobile();
+  const reduce = usePrefersReducedMotion();
+  const limit = reduce ? 0 : mobile ? (dense ? 6 : 4) : dense ? 14 : 8;
+  const items = hearts.slice(0, limit);
+
+  if (!items.length) return null;
+
   return (
     <div
       className={cn(
@@ -31,18 +38,18 @@ export function FloatingHearts({
       {items.map((h) => (
         <motion.div
           key={h.id}
-          className="absolute bottom-[-10%]"
+          className="absolute bottom-[-10%] will-change-transform"
           style={{ left: h.left }}
           animate={{ y: ["0%", "-120vh"], opacity: [0, h.opacity, 0] }}
           transition={{
-            duration: h.duration,
+            duration: mobile ? h.duration + 2 : h.duration,
             delay: h.delay,
             repeat: Infinity,
             ease: [0.22, 1, 0.36, 1],
           }}
         >
           <Heart
-            size={h.size}
+            size={mobile ? Math.max(10, h.size - 2) : h.size}
             className="fill-[var(--rose-soft)] text-[var(--rose)]"
             strokeWidth={1.25}
           />

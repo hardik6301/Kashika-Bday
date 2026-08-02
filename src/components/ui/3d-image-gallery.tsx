@@ -13,7 +13,8 @@ import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Environment, Html, Plane, Sphere } from "@react-three/drei";
 import { Heart, X } from "lucide-react";
-import { carouselPhotos, featuredPhotos } from "@/data/photos";
+import { galaxyPhotos } from "@/data/photos";
+import { useIsMobile } from "@/hooks/useMedia";
 
 type Card = {
   id: string;
@@ -51,7 +52,7 @@ function CardProvider({
   );
 }
 
-function StarfieldBackground() {
+function StarfieldBackground({ mobile = false }: { mobile?: boolean }) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,14 +65,18 @@ function StarfieldBackground() {
       0.1,
       2000
     );
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !mobile,
+      alpha: true,
+      powerPreference: mobile ? "low-power" : "default",
+    });
     renderer.setSize(mount.clientWidth, mount.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.15 : 1.5));
     renderer.setClearColor(0x1a1020, 1);
     mount.appendChild(renderer.domElement);
 
     const starsGeometry = new THREE.BufferGeometry();
-    const starsCount = 3500;
+    const starsCount = mobile ? 900 : 2200;
     const positions = new Float32Array(starsCount * 3);
     for (let i = 0; i < starsCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 2000;
@@ -119,7 +124,7 @@ function StarfieldBackground() {
       starsGeometry.dispose();
       starsMaterial.dispose();
     };
-  }, []);
+  }, [mobile]);
 
   return <div ref={mountRef} className="absolute inset-0 z-0" />;
 }
@@ -267,10 +272,11 @@ function CardGalaxy() {
       const theta = (2 * Math.PI * i) / goldenRatio;
       const x = Math.cos(theta) * radiusAtY;
       const z = Math.sin(theta) * radiusAtY;
-      const layerRadius = 11 + (i % 3) * 3.5;
+      // Spread across more orbital shells so denser galaxies don't overlap
+      const layerRadius = 10 + (i % 5) * 2.8;
       positions.push({
         x: x * layerRadius,
-        y: y * layerRadius,
+        y: y * layerRadius * 0.85,
         z: z * layerRadius,
       });
     }
@@ -292,9 +298,8 @@ function CardGalaxy() {
   );
 }
 
-function buildCards(): Card[] {
-  const pool = [...carouselPhotos, ...featuredPhotos].slice(0, 14);
-  return pool.map((p, i) => ({
+function buildCards(limit: number): Card[] {
+  return galaxyPhotos.slice(0, limit).map((p, i) => ({
     id: String(i + 1),
     imageUrl: p.src,
     alt: p.title,
@@ -304,48 +309,59 @@ function buildCards(): Card[] {
 
 export default function StellarCardGallerySingle({
   className = "",
-  heightClass = "h-[560px] md:h-[640px]",
+  heightClass = "h-[58vh] min-h-[360px] max-h-[520px] md:h-[70vh] md:min-h-[480px] md:max-h-[720px]",
 }: {
   className?: string;
   heightClass?: string;
 }) {
-  const cards = useMemo(() => buildCards(), []);
+  const mobile = useIsMobile();
+  const cards = useMemo(
+    () => buildCards(mobile ? 18 : 36),
+    [mobile]
+  );
 
   return (
     <CardProvider cards={cards}>
       <div
-        className={`relative w-full overflow-hidden rounded-[1.75rem] border border-white/20 bg-[#1a1020] ${heightClass} ${className}`}
+        className={`relative w-full touch-pan-y overflow-hidden rounded-[1.25rem] border border-white/20 bg-[#1a1020] md:rounded-[1.75rem] ${heightClass} ${className}`}
       >
-        <StarfieldBackground />
+        <StarfieldBackground mobile={mobile} />
         <Canvas
-          camera={{ position: [0, 0, 15], fov: 60 }}
+          camera={{ position: [0, 0, mobile ? 18 : 15], fov: mobile ? 55 : 60 }}
           className="absolute inset-0 z-10"
-          dpr={[1, 1.5]}
+          dpr={mobile ? [1, 1.15] : [1, 1.5]}
+          performance={{ min: 0.5 }}
+          gl={{
+            antialias: !mobile,
+            powerPreference: mobile ? "low-power" : "high-performance",
+          }}
         >
           <Suspense fallback={null}>
-            <Environment preset="night" />
-            <ambientLight intensity={0.45} />
+            {!mobile && <Environment preset="night" />}
+            <ambientLight intensity={mobile ? 0.65 : 0.45} />
             <pointLight position={[10, 10, 10]} intensity={0.55} color="#ffb0c0" />
             <CardGalaxy />
             <OrbitControls
-              enablePan
+              enablePan={!mobile}
               enableZoom
               enableRotate
-              minDistance={6}
-              maxDistance={36}
-              rotateSpeed={0.5}
-              zoomSpeed={1.1}
+              minDistance={mobile ? 10 : 8}
+              maxDistance={mobile ? 36 : 48}
+              rotateSpeed={mobile ? 0.65 : 0.5}
+              zoomSpeed={1}
               target={[0, 0, 0]}
             />
           </Suspense>
         </Canvas>
         <CardModal />
-        <div className="pointer-events-none absolute bottom-4 left-4 z-20 text-white">
-          <p className="font-[family-name:var(--font-script)] text-xl">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-20 max-w-[70%] text-white md:bottom-4 md:left-4">
+          <p className="font-[family-name:var(--font-script)] text-lg md:text-xl">
             Memories in orbit
           </p>
-          <p className="text-xs opacity-70">
-            Drag to look around · Scroll to zoom · Tap a photo
+          <p className="text-[11px] opacity-70 md:text-xs">
+            {mobile
+              ? "Drag to look around · Pinch zoom · Tap a photo"
+              : "Drag to look around · Scroll to zoom · Tap a photo"}
           </p>
         </div>
       </div>

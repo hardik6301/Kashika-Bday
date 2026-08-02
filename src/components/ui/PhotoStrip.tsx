@@ -4,6 +4,19 @@ import Image from "next/image";
 import { Marquee } from "@/components/ui/marquee";
 import { marqueePhotos } from "@/data/photos";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/useMedia";
+
+const SIZE_MAP = {
+  sm: { w: 100, h: 128, cls: "h-[128px] w-[100px]", note: "text-[11px]" },
+  md: { w: 128, h: 160, cls: "h-[160px] w-[128px]", note: "text-xs" },
+  lg: { w: 156, h: 196, cls: "h-[196px] w-[156px]", note: "text-sm" },
+} as const;
+
+const MOBILE_SIZE_MAP = {
+  sm: { w: 72, h: 92, cls: "h-[92px] w-[72px]", note: "text-[10px]" },
+  md: { w: 88, h: 112, cls: "h-[112px] w-[88px]", note: "text-[11px]" },
+  lg: { w: 104, h: 132, cls: "h-[132px] w-[104px]", note: "text-xs" },
+} as const;
 
 export function PhotoStrip({
   reverse = false,
@@ -12,27 +25,26 @@ export function PhotoStrip({
 }: {
   reverse?: boolean;
   className?: string;
-  size?: "sm" | "md";
+  size?: keyof typeof SIZE_MAP;
 }) {
-  const dims =
-    size === "sm"
-      ? { w: 88, h: 110, cls: "h-[110px] w-[88px]" }
-      : { w: 112, h: 140, cls: "h-[140px] w-[112px]" };
+  const mobile = useIsMobile();
+  const dims = (mobile ? MOBILE_SIZE_MAP : SIZE_MAP)[size];
+  const photos = mobile ? marqueePhotos.slice(0, 7) : marqueePhotos;
 
   return (
     <div className={cn("pointer-events-none relative w-full overflow-hidden", className)}>
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#d9ecff] to-transparent md:w-28" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#ffe8f1] to-transparent md:w-28" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#d9ecff] to-transparent md:w-28" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#ffe8f1] to-transparent md:w-28" />
       <Marquee
         reverse={reverse}
-        className="[--duration:45s] [--gap:1rem]"
-        repeat={3}
+        className="[--duration:42s] [--gap:0.75rem] md:[--duration:48s] md:[--gap:1.25rem]"
+        repeat={mobile ? 2 : 3}
       >
-        {marqueePhotos.map((photo, i) => (
+        {photos.map((photo, i) => (
           <div
             key={`${photo.src}-${i}`}
             className={cn(
-              "relative shrink-0 overflow-hidden rounded-xl border-[3px] border-white bg-white p-1.5 shadow-[0_10px_28px_rgba(60,40,80,0.16)]",
+              "relative shrink-0 overflow-hidden rounded-xl border-[3px] border-white bg-white p-1.5 shadow-[0_10px_24px_rgba(60,40,80,0.14)] md:p-2",
               dims.cls,
               i % 2 === 0 ? "rotate-[-3deg]" : "rotate-[3deg]"
             )}
@@ -46,7 +58,12 @@ export function PhotoStrip({
                 sizes={`${dims.w}px`}
               />
             </div>
-            <p className="mt-1 truncate px-0.5 text-center font-[family-name:var(--font-script)] text-[11px] text-[var(--ink)]">
+            <p
+              className={cn(
+                "mt-1 truncate px-0.5 text-center font-[family-name:var(--font-script)] text-[var(--ink)]",
+                dims.note
+              )}
+            >
               {photo.note}
             </p>
           </div>

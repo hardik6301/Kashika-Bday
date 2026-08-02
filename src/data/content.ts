@@ -24,7 +24,7 @@ export const passport = {
     "Unlimited Roasting",
     "Unlimited Support",
     "Unlimited Memories",
-    "Unlimited Food Stealing",
+    "Unlimited Food Eating",
     "Unlimited Random Calls",
     "Unlimited Laughs",
   ],
@@ -68,7 +68,7 @@ export const memoryResults = [
 ];
 
 export const letterLines = [
-  "Dear Drama Queen,",
+  "Dear Hathiii jii,",
   "",
   "Congratulations.",
   "You survived another year.",
@@ -83,14 +83,14 @@ export const letterLines = [
   "I'm really lucky it's you.",
   "",
   "Happy Birthday.",
-  "Happy Friendship Day.",
+  "Happy Friendship Day, Sister's Day too!",
   "Always stay this happy.",
 ];
 
 export const roastMeters = [
   { label: "Drama Level", value: 99, display: "999%" },
-  { label: "Sleep Level", value: 5, display: "5%" },
-  { label: "Food Stealing", value: 100, display: "100%" },
+  { label: "Sleep Level", value: 100, display: "100%" },
+  { label: "Junk Food Eater", value: 100, display: "100%" },
   { label: "Reply Speed", value: 42, display: "Depends" },
   { label: "Mood Swings", value: 100, display: "Unlimited" },
 ];
@@ -133,7 +133,7 @@ export const wheelRewards = [
   "Free Hug",
   "Chocolate",
   "One Treat",
-  "Unlimited Gossip",
+  "Unlimited Goss",
   "Movie Night",
   "Pizza",
 ];

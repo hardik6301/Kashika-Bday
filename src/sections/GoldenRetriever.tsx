@@ -31,9 +31,9 @@ export function GoldenRetriever() {
               for {CONFIG.name}
             </p>
             <SparklesText
-              className="font-[family-name:var(--font-display)] text-6xl font-bold tracking-tight text-[var(--rose)] md:text-8xl"
+              className="font-[family-name:var(--font-display)] text-5xl font-bold tracking-tight text-[var(--rose)] sm:text-6xl md:text-8xl"
               colors={{ first: "#E85A6B", second: "#F5E6A8" }}
-              sparklesCount={14}
+              sparklesCount={8}
             >
               OYEE!
             </SparklesText>

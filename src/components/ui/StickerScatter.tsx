@@ -4,8 +4,9 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { FLOAT_SETS, type StickerSpec } from "@/data/stickers";
 import { cn } from "@/lib/utils";
+import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMedia";
 
-const SIZE = { sm: 72, md: 110, lg: 160, xl: 200 };
+const SIZE = { sm: 88, md: 130, lg: 190, xl: 240 };
 
 const LAYOUTS: Record<
   string,
@@ -58,16 +59,29 @@ export function StickerScatter({
   stickers,
   className,
   density = "normal",
+  scale = 1,
 }: {
   set?: keyof typeof FLOAT_SETS;
   stickers?: StickerSpec[];
   className?: string;
   density?: "light" | "normal" | "rich";
+  scale?: number;
 }) {
+  const mobile = useIsMobile();
+  const reduce = usePrefersReducedMotion();
   const items = stickers ?? FLOAT_SETS[set] ?? FLOAT_SETS.default;
-  const count = density === "light" ? 5 : density === "rich" ? 8 : 6;
+  const count = mobile
+    ? density === "rich"
+      ? 5
+      : 4
+    : density === "light"
+      ? 5
+      : density === "rich"
+        ? 8
+        : 6;
   const shown = items.slice(0, Math.min(count, items.length));
   const layout = LAYOUTS[String(shown.length)] ?? LAYOUTS["6"];
+  const sizeScale = scale * (mobile ? 0.72 : 1);
 
   return (
     <div
@@ -79,11 +93,11 @@ export function StickerScatter({
     >
       {shown.map((sticker, i) => {
         const pos = layout[i] ?? layout[i % layout.length];
-        const px = SIZE[sticker.size ?? "md"];
+        const px = Math.round(SIZE[sticker.size ?? "md"] * sizeScale);
         return (
           <motion.div
             key={`${sticker.src}-${i}`}
-            className="absolute drop-shadow-[0_12px_24px_rgba(40,20,30,0.22)]"
+            className="absolute drop-shadow-[0_10px_20px_rgba(40,20,30,0.18)] will-change-transform"
             style={{
               top: pos.top,
               left: pos.left,
@@ -91,32 +105,40 @@ export function StickerScatter({
               width: px,
               height: px,
             }}
-            initial={{ opacity: 0, scale: 0.7, rotate: pos.rotate - 8 }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              rotate: [pos.rotate, pos.rotate + 4, pos.rotate],
-              y: [0, -10, 0],
-            }}
-            transition={{
-              opacity: { duration: 0.5, delay: 0.08 * i },
-              scale: {
-                type: "spring",
-                stiffness: 160,
-                damping: 14,
-                delay: 0.08 * i,
-              },
-              rotate: {
-                duration: 5 + i,
-                repeat: Infinity,
-                ease: "easeInOut",
-              },
-              y: {
-                duration: 3.4 + i * 0.25,
-                repeat: Infinity,
-                ease: "easeInOut",
-              },
-            }}
+            initial={{ opacity: 0, scale: 0.75, rotate: pos.rotate }}
+            animate={
+              reduce || mobile
+                ? { opacity: 0.95, scale: 1, rotate: pos.rotate }
+                : {
+                    opacity: 1,
+                    scale: 1,
+                    rotate: [pos.rotate, pos.rotate + 3, pos.rotate],
+                    y: [0, -8, 0],
+                  }
+            }
+            transition={
+              reduce || mobile
+                ? { duration: 0.4, delay: 0.04 * i }
+                : {
+                    opacity: { duration: 0.45, delay: 0.06 * i },
+                    scale: {
+                      type: "spring",
+                      stiffness: 160,
+                      damping: 14,
+                      delay: 0.06 * i,
+                    },
+                    rotate: {
+                      duration: 6 + i,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    },
+                    y: {
+                      duration: 3.8 + i * 0.2,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    },
+                  }
+            }
           >
             <Image
               src={sticker.src}

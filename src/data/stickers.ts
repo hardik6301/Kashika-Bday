@@ -34,14 +34,14 @@ export const STICKERS = {
 
 export const FLOAT_SETS: Record<string, StickerSpec[]> = {
   lock: [
-    STICKERS.bouquet,
-    STICKERS.hearts,
-    STICKERS.bow,
-    STICKERS.bow2,
-    STICKERS.ghosts,
-    STICKERS.bestiesText,
-    STICKERS.cherries,
-    STICKERS.justAGirl,
+    { ...STICKERS.bouquet, size: "xl" },
+    { ...STICKERS.hearts, size: "xl" },
+    { ...STICKERS.bow, size: "lg" },
+    { ...STICKERS.bow2, size: "lg" },
+    { ...STICKERS.ghosts, size: "lg" },
+    { ...STICKERS.bestiesText, size: "lg" },
+    { ...STICKERS.cherries, size: "lg" },
+    { ...STICKERS.justAGirl, size: "xl" },
   ],
   birthday: [
     STICKERS.bouquet,

@@ -34,7 +34,7 @@ function RansomLine({ text, startColor = 0 }: { text: string; startColor?: numbe
             rotate: i % 2 === 0 ? -5 : 6,
           }}
           transition={{ delay: 0.04 * i, type: "spring", stiffness: 220 }}
-          className="inline-flex h-10 w-9 items-center justify-center rounded-lg text-base font-bold text-white shadow-[0_6px_0_rgba(0,0,0,0.08)] md:h-12 md:w-11 md:text-lg"
+          className="inline-flex h-8 w-7 items-center justify-center rounded-md text-sm font-bold text-white shadow-[0_5px_0_rgba(0,0,0,0.08)] sm:h-10 sm:w-9 sm:rounded-lg sm:text-base md:h-12 md:w-11 md:text-lg"
           style={{ background: COLORS[(startColor + i) % COLORS.length] }}
         >
           {letter}
@@ -57,7 +57,7 @@ export function Passport() {
 
   return (
     <SectionShell className="relative overflow-hidden bg-[radial-gradient(circle_at_15%_10%,#ffe0ec,transparent_40%),radial-gradient(circle_at_90%_20%,#e8d5f2,transparent_35%),linear-gradient(180deg,#fff7fb,#fff1e8)] px-4 py-12 md:py-16">
-      <StickerScatter set="passport" density="rich" />
+      <StickerScatter set="passport" density="normal" />
 
       <div className="relative z-10 mx-auto w-full max-w-lg">
         <div className="mb-8 space-y-3 text-center">

@@ -1,8 +1,9 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { featuredPhotos, wallPhotos } from "@/data/photos";
+import { useIsMobile } from "@/hooks/useMedia";
 
 export const INFINITE_IMAGE_FIELD_IMAGES: string[] = [
   ...wallPhotos.map((p) => p.src),
@@ -46,14 +47,26 @@ function drawRoundedRect(
 export function InfiniteImageField({
   className,
   images = INFINITE_IMAGE_FIELD_IMAGES,
-  imageWidth = 170,
-  imageHeight = 230,
-  gap = 22,
-  maxSpeed = 4.2,
-  smoothing = 0.07,
+  imageWidth,
+  imageHeight,
+  gap,
+  maxSpeed,
+  smoothing = 0.08,
   borderRadius = 16,
   ...rest
 }: InfiniteImageFieldProps) {
+  const mobile = useIsMobile();
+  const dims = useMemo(
+    () => ({
+      imageWidth: imageWidth ?? (mobile ? 120 : 170),
+      imageHeight: imageHeight ?? (mobile ? 160 : 230),
+      gap: gap ?? (mobile ? 14 : 22),
+      maxSpeed: maxSpeed ?? (mobile ? 3.2 : 4.2),
+      imageCount: mobile ? 10 : 16,
+    }),
+    [imageWidth, imageHeight, gap, maxSpeed, mobile]
+  );
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const loadedImagesRef = useRef<HTMLImageElement[]>([]);
   const dimsRef = useRef({ w: 0, h: 0 });
@@ -62,15 +75,21 @@ export function InfiniteImageField({
   const mouseRef = useRef({ x: 0.5, y: 0.5 });
   const isInsideRef = useRef(false);
   const rafRef = useRef<number>(0);
+  const dprRef = useRef(1);
+  const shownImages = useMemo(
+    () => images.slice(0, dims.imageCount),
+    [images, dims.imageCount]
+  );
 
   useEffect(() => {
-    const imgs = images.map((src) => {
+    const imgs = shownImages.map((src) => {
       const img = new Image();
+      img.decoding = "async";
       img.src = src;
       return img;
     });
     loadedImagesRef.current = imgs;
-  }, [images]);
+  }, [shownImages]);
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -84,20 +103,21 @@ export function InfiniteImageField({
       return;
     }
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = dprRef.current;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const cellW = imageWidth + gap;
-    const cellH = imageHeight + gap;
+    const { imageWidth: iw, imageHeight: ih, gap: g, maxSpeed: speed } = dims;
+    const cellW = iw + g;
+    const cellH = ih + g;
     const imgs = loadedImagesRef.current;
     const numImages = Math.max(imgs.length, 1);
 
     const tx = isInsideRef.current
-      ? (mouseRef.current.x - 0.5) * 2 * maxSpeed
-      : 0.35;
+      ? (mouseRef.current.x - 0.5) * 2 * speed
+      : 0.28;
     const ty = isInsideRef.current
-      ? (mouseRef.current.y - 0.5) * 2 * maxSpeed
-      : 0.2;
+      ? (mouseRef.current.y - 0.5) * 2 * speed
+      : 0.16;
 
     velRef.current.x += (tx - velRef.current.x) * smoothing;
     velRef.current.y += (ty - velRef.current.y) * smoothing;
@@ -116,58 +136,64 @@ export function InfiniteImageField({
 
     for (let row = rowMin; row <= rowMax; row++) {
       for (let col = colMin; col <= colMax; col++) {
-        const sx = col * cellW - camX + W / 2 - imageWidth / 2;
-        const sy = row * cellH - camY + H / 2 - imageHeight / 2;
+        const sx = col * cellW - camX + W / 2 - iw / 2;
+        const sy = row * cellH - camY + H / 2 - ih / 2;
         const imgIdx =
           Math.abs(col * 7 + row * 13 + ((col * row * 3) | 0)) % numImages;
         const img = imgs[imgIdx];
 
         ctx.save();
-        drawRoundedRect(ctx, sx, sy, imageWidth, imageHeight, borderRadius);
+        drawRoundedRect(ctx, sx, sy, iw, ih, borderRadius);
         ctx.clip();
 
         if (img && img.complete && img.naturalWidth > 0) {
-          ctx.drawImage(img, sx, sy, imageWidth, imageHeight);
+          ctx.drawImage(img, sx, sy, iw, ih);
         } else {
           ctx.fillStyle = "rgba(232,90,107,0.12)";
-          ctx.fillRect(sx, sy, imageWidth, imageHeight);
+          ctx.fillRect(sx, sy, iw, ih);
         }
         ctx.restore();
 
         ctx.save();
-        drawRoundedRect(ctx, sx, sy, imageWidth, imageHeight, borderRadius);
-        ctx.strokeStyle = "rgba(255,255,255,0.45)";
-        ctx.lineWidth = 2;
+        drawRoundedRect(ctx, sx, sy, iw, ih, borderRadius);
+        ctx.strokeStyle = "rgba(255,255,255,0.4)";
+        ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
       }
     }
 
     rafRef.current = requestAnimationFrame(draw);
-  }, [imageWidth, imageHeight, gap, maxSpeed, smoothing, borderRadius]);
+  }, [dims, smoothing, borderRadius]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.75);
+      dprRef.current = dpr;
       dimsRef.current = { w: rect.width, h: rect.height };
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     };
 
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    const onMove = (e: MouseEvent) => {
+    const setFromClient = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect();
       mouseRef.current = {
-        x: (e.clientX - rect.left) / rect.width,
-        y: (e.clientY - rect.top) / rect.height,
+        x: (clientX - rect.left) / Math.max(rect.width, 1),
+        y: (clientY - rect.top) / Math.max(rect.height, 1),
       };
+    };
+
+    const onMove = (e: MouseEvent) => {
+      isInsideRef.current = true;
+      setFromClient(e.clientX, e.clientY);
     };
     const onEnter = () => {
       isInsideRef.current = true;
@@ -175,10 +201,27 @@ export function InfiniteImageField({
     const onLeave = () => {
       isInsideRef.current = false;
     };
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      isInsideRef.current = true;
+      setFromClient(t.clientX, t.clientY);
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      setFromClient(t.clientX, t.clientY);
+    };
+    const onTouchEnd = () => {
+      isInsideRef.current = false;
+    };
 
     canvas.addEventListener("mousemove", onMove);
     canvas.addEventListener("mouseenter", onEnter);
     canvas.addEventListener("mouseleave", onLeave);
+    canvas.addEventListener("touchstart", onTouchStart, { passive: true });
+    canvas.addEventListener("touchmove", onTouchMove, { passive: true });
+    canvas.addEventListener("touchend", onTouchEnd);
     rafRef.current = requestAnimationFrame(draw);
 
     return () => {
@@ -187,13 +230,16 @@ export function InfiniteImageField({
       canvas.removeEventListener("mousemove", onMove);
       canvas.removeEventListener("mouseenter", onEnter);
       canvas.removeEventListener("mouseleave", onLeave);
+      canvas.removeEventListener("touchstart", onTouchStart);
+      canvas.removeEventListener("touchmove", onTouchMove);
+      canvas.removeEventListener("touchend", onTouchEnd);
     };
-  }, [draw]);
+  }, [draw, mobile]);
 
   return (
     <div
       {...rest}
-      className={cn("relative h-full w-full overflow-hidden", className)}
+      className={cn("relative h-full w-full touch-none overflow-hidden", className)}
     >
       <canvas ref={canvasRef} className="block h-full w-full bg-transparent" />
     </div>

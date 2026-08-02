@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { Delete, Smartphone } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CONFIG } from "@/data/config";
 import { useExperience } from "@/hooks/useExperience";
 import { sounds } from "@/lib/sounds";
@@ -12,6 +12,8 @@ import { StickerScatter } from "@/components/ui/StickerScatter";
 import { SparklesText } from "@/components/ui/sparkles-text";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"];
+const SWIPE_DISTANCE = 70;
+const SWIPE_VELOCITY = 450;
 
 export function LockScreen() {
   const { unlock, markInteracted } = useExperience();
@@ -19,6 +21,18 @@ export function LockScreen() {
   const [pin, setPin] = useState("");
   const [shake, setShake] = useState(false);
   const [success, setSuccess] = useState(false);
+  const touchStartY = useRef<number | null>(null);
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+
+  const goToPin = useCallback(() => {
+    if (phaseRef.current !== "swipe") return;
+    phaseRef.current = "pin";
+    sounds.click();
+    setPhase("pin");
+    // Defer parent state update so we never setState during LockScreen render
+    queueMicrotask(() => markInteracted());
+  }, [markInteracted]);
 
   useEffect(() => {
     if (pin.length !== CONFIG.passcode.length) return;
@@ -39,6 +53,21 @@ export function LockScreen() {
     }
   }, [pin, unlock, markInteracted]);
 
+  useEffect(() => {
+    if (phase !== "swipe") return;
+
+    const onWheel = (e: WheelEvent) => {
+      // trackpads / mouse: swipe-up feel is negative deltaY
+      if (e.deltaY < -28) {
+        e.preventDefault();
+        goToPin();
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, [phase, goToPin]);
+
   const press = (key: string) => {
     if (success) return;
     if (key === "del") {
@@ -50,17 +79,34 @@ export function LockScreen() {
     setPin((p) => p + key);
   };
 
+  const onDragEnd = (_: unknown, info: PanInfo) => {
+    if (info.offset.y < -SWIPE_DISTANCE || info.velocity.y < -SWIPE_VELOCITY) {
+      goToPin();
+    }
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0]?.clientY ?? null;
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartY.current == null) return;
+    const endY = e.changedTouches[0]?.clientY ?? touchStartY.current;
+    const delta = endY - touchStartY.current;
+    touchStartY.current = null;
+    if (delta < -SWIPE_DISTANCE) goToPin();
+  };
+
   return (
-    <section className="relative flex min-h-[100dvh] flex-col items-center justify-between overflow-hidden bg-[linear-gradient(180deg,#d9ecff_0%,#f7fbff_40%,#ffe8f1_100%)]">
-      <StickerScatter set="lock" density="rich" />
+    <section className="relative flex min-h-[100dvh] flex-col items-center justify-between overflow-hidden bg-[linear-gradient(180deg,#d9ecff_0%,#f7fbff_40%,#ffe8f1_100%)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+      <StickerScatter set="lock" density="rich" scale={1.05} />
       <FloatingHearts />
 
-      {/* Top photo strip — Magic UI Marquee */}
-      <div className="relative z-[6] w-full pt-4 md:pt-6">
-        <PhotoStrip size="md" />
+      <div className="relative z-[6] w-full pt-2 md:pt-5">
+        <PhotoStrip size="lg" />
       </div>
 
-      <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center px-4 py-6">
+      <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center px-4 py-3 sm:py-4">
         <AnimatePresence mode="wait">
           {phase === "swipe" ? (
             <motion.div
@@ -68,7 +114,15 @@ export function LockScreen() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -30 }}
-              className="flex w-full max-w-md flex-col items-center text-center"
+              drag="y"
+              dragConstraints={{ top: -160, bottom: 40 }}
+              dragElastic={{ top: 0.35, bottom: 0.12 }}
+              dragMomentum={false}
+              onDragEnd={onDragEnd}
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+              className="flex w-full max-w-md cursor-grab touch-pan-y flex-col items-center text-center active:cursor-grabbing"
+              style={{ touchAction: "pan-y" }}
             >
               <motion.div
                 animate={{ y: [0, -6, 0] }}
@@ -79,9 +133,9 @@ export function LockScreen() {
               </motion.div>
 
               <SparklesText
-                className="font-[family-name:var(--font-script)] text-4xl text-[var(--ink)] md:text-5xl"
+                className="px-1 font-[family-name:var(--font-script)] text-[2rem] leading-tight text-[var(--ink)] sm:text-4xl md:text-5xl"
                 colors={{ first: "#E85A6B", second: "#6EA8D9" }}
-                sparklesCount={12}
+                sparklesCount={8}
               >
                 Someone left you something...
               </SparklesText>
@@ -92,11 +146,7 @@ export function LockScreen() {
 
               <motion.button
                 type="button"
-                onClick={() => {
-                  markInteracted();
-                  sounds.click();
-                  setPhase("pin");
-                }}
+                onClick={goToPin}
                 className="mt-10 flex cursor-pointer flex-col items-center gap-3 text-[var(--ink-muted)]"
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 1.6, repeat: Infinity }}
@@ -167,9 +217,8 @@ export function LockScreen() {
         </AnimatePresence>
       </div>
 
-      {/* Bottom photo strip — reverse marquee */}
-      <div className="relative z-[6] w-full pb-4 md:pb-6">
-        <PhotoStrip reverse size="sm" />
+      <div className="relative z-[6] w-full pb-2 md:pb-5">
+        <PhotoStrip reverse size="md" />
       </div>
     </section>
   );

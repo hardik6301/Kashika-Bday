@@ -27,7 +27,6 @@ import { MemorySearch } from "@/sections/MemorySearch";
 import { MemoryWall } from "@/sections/MemoryWall";
 import { Passport } from "@/sections/Passport";
 import { RoastMeter } from "@/sections/RoastMeter";
-import { Timeline } from "@/sections/Timeline";
 import { VideoShowcase } from "@/sections/VideoShowcase";
 import { WishJar } from "@/sections/WishJar";
 
@@ -39,7 +38,6 @@ const STEPS: Record<StepId, React.ComponentType> = {
   golden: GoldenRetriever,
   passport: Passport,
   memoryField: MemoryField,
-  timeline: Timeline,
   search: MemorySearch,
   carousel: MemoryCarousel,
   envelope: Envelope,
@@ -65,7 +63,9 @@ export function ExperienceApp() {
       <SmoothScroll enabled={canScroll}>
         <div
           className={
-            canScroll ? "min-h-[100dvh]" : "h-[100dvh] overflow-hidden"
+            canScroll
+              ? "min-h-[100dvh] overflow-x-hidden overflow-y-visible"
+              : "h-[100dvh] overflow-hidden"
           }
         >
           <AnimatePresence mode="wait">
@@ -85,7 +85,7 @@ export function ExperienceApp() {
           <button
             type="button"
             onClick={toggleMusic}
-            className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-white/70 text-[var(--ink)] shadow-[0_10px_30px_rgba(60,40,50,0.12)] backdrop-blur-xl"
+            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-white/70 text-[var(--ink)] shadow-[0_10px_30px_rgba(60,40,50,0.12)] backdrop-blur-xl"
             aria-label={musicOn ? "Mute music" : "Unmute music"}
           >
             {musicOn ? (

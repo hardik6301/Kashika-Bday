@@ -13,40 +13,40 @@ export function MemoryWall() {
   return (
     <SectionShell
       center={false}
-      className="relative bg-[#f7f1ea] px-4 py-16"
+      className="relative bg-[#f7f1ea] px-3 py-12 sm:px-4 md:py-16"
     >
-      <StickerScatter set="wall" density="normal" />
+      <StickerScatter set="wall" density="light" />
       <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="mb-8 text-center">
-          <p className="text-xs uppercase tracking-[0.25em] text-[var(--rose)]">
+        <div className="mb-6 text-center md:mb-8">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-[var(--rose)] sm:text-xs">
             Scrapbook mode
           </p>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-4xl md:text-5xl">
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl sm:text-4xl md:text-5xl">
             Memory Wall
           </h2>
         </div>
 
-        <div className="mb-8 overflow-hidden rounded-2xl">
+        <div className="mb-6 overflow-hidden rounded-2xl md:mb-8">
           <Marquee pauseOnHover reverse className="[--duration:50s]">
-            {marqueePhotos.map((photo) => (
+            {marqueePhotos.slice(0, 8).map((photo) => (
               <div
                 key={`m-${photo.src}`}
-                className="relative mx-2 h-28 w-40 overflow-hidden rounded-xl shadow-md"
+                className="relative mx-2 h-20 w-28 overflow-hidden rounded-xl shadow-md sm:h-28 sm:w-40"
               >
                 <Image
                   src={photo.src}
                   alt={photo.title}
                   fill
                   className="object-cover"
-                  sizes="160px"
+                  sizes="(max-width:640px) 112px, 160px"
                 />
               </div>
             ))}
           </Marquee>
         </div>
 
-        <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-          {wallPhotos.map((item, i) => (
+        <div className="columns-1 gap-3 sm:columns-2 sm:gap-4 lg:columns-3">
+          {wallPhotos.slice(0, 12).map((item, i) => (
             <BlurFade key={item.src} delay={0.03 * (i % 8)} inView className="mb-4 break-inside-avoid">
               <div
                 className={`overflow-hidden rounded-2xl bg-white p-2 shadow-[0_12px_30px_rgba(80,40,50,0.08)] ${

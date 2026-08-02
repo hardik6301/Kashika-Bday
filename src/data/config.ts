@@ -16,7 +16,6 @@ export type StepId =
   | "golden"
   | "passport"
   | "memoryField"
-  | "timeline"
   | "search"
   | "carousel"
   | "envelope"
@@ -40,7 +39,6 @@ export const STEP_ORDER: StepId[] = [
   "fakeChoice",
   "passport",
   "memoryField",
-  "timeline",
   "search",
   "carousel",
   "envelope",
@@ -57,9 +55,17 @@ export const STEP_ORDER: StepId[] = [
   "final",
 ];
 
+/** Steps tall enough to need page scroll */
 export const SCROLLABLE_STEPS: StepId[] = [
-  "timeline",
+  "passport",
+  "memoryField",
   "search",
+  "carousel",
+  "letter",
+  "roast",
+  "compliments",
+  "quiz",
+  "wishes",
   "wall",
   "video",
 ];

@@ -4,6 +4,7 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { sounds } from "@/lib/sounds";
+import { useIsTouch } from "@/hooks/useMedia";
 
 type Props = {
   children: ReactNode;
@@ -22,6 +23,7 @@ export function MagneticButton({
   disabled,
   type = "button",
 }: Props) {
+  const touch = useIsTouch();
   const ref = useRef<HTMLButtonElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -33,12 +35,12 @@ export function MagneticButton({
       ref={ref}
       type={type}
       disabled={disabled}
-      style={{ x: springX, y: springY }}
+      style={touch ? undefined : { x: springX, y: springY }}
       whileTap={disabled ? undefined : { scale: 0.97 }}
-      whileHover={disabled ? undefined : { scale: 1.03 }}
+      whileHover={disabled || touch ? undefined : { scale: 1.03 }}
       transition={{ type: "spring", stiffness: 260, damping: 18 }}
       onMouseMove={(e) => {
-        if (disabled) return;
+        if (disabled || touch) return;
         const el = ref.current;
         if (!el) return;
         const rect = el.getBoundingClientRect();
@@ -55,7 +57,7 @@ export function MagneticButton({
         onClick?.();
       }}
       className={cn(
-        "relative inline-flex items-center justify-center rounded-full px-8 py-3.5 text-sm font-semibold tracking-wide transition-colors duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] disabled:cursor-not-allowed disabled:opacity-60",
+        "relative inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] disabled:cursor-not-allowed disabled:opacity-60 md:px-8 md:py-3.5",
         variant === "solid" &&
           "bg-[var(--rose)] text-white shadow-[0_10px_30px_rgba(214,69,80,0.28)]",
         variant === "outline" &&

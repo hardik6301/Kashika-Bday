@@ -17,21 +17,22 @@ export function FinalScreen() {
 
   useEffect(() => {
     sounds.confetti();
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
     const id = window.setInterval(() => {
       confettiRef.current?.fire({
-        particleCount: 55,
-        spread: 80,
+        particleCount: mobile ? 28 : 55,
+        spread: mobile ? 65 : 80,
         origin: { y: 0.7 },
         colors: ["#E85A6B", "#F8D7E3", "#F5E6A8", "#E8D5F2", "#ffffff"],
       });
-    }, 450);
-    window.setTimeout(() => window.clearInterval(id), 2500);
+    }, mobile ? 700 : 450);
+    window.setTimeout(() => window.clearInterval(id), mobile ? 1800 : 2500);
     return () => window.clearInterval(id);
   }, []);
 
   return (
     <AuroraBackground className="min-h-[100dvh]">
-      <SectionShell className="relative overflow-hidden bg-transparent px-6">
+      <SectionShell className="relative overflow-hidden bg-transparent px-4 sm:px-6">
         <Confetti
           ref={confettiRef}
           manualstart
@@ -43,7 +44,7 @@ export function FinalScreen() {
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, ease: [0.32, 0.72, 0, 1] }}
-          className="relative z-10 flex max-w-2xl flex-col items-center text-center"
+          className="relative z-10 flex max-w-2xl flex-col items-center px-1 text-center"
         >
           <Heart
             className="mb-4 fill-[var(--rose)] text-[var(--rose)]"
@@ -51,12 +52,12 @@ export function FinalScreen() {
             strokeWidth={1.25}
           />
           <SparklesText
-            className="font-[family-name:var(--font-display)] text-5xl tracking-tight text-[var(--ink)] md:text-7xl"
+            className="font-[family-name:var(--font-display)] text-4xl tracking-tight text-[var(--ink)] sm:text-5xl md:text-7xl"
             colors={{ first: "#E85A6B", second: "#9B7DB5" }}
           >
             Happy Birthday
           </SparklesText>
-          <span className="mt-2 block font-[family-name:var(--font-script)] text-5xl text-[var(--rose)] md:text-6xl">
+          <span className="mt-2 block font-[family-name:var(--font-script)] text-4xl text-[var(--rose)] sm:text-5xl md:text-6xl">
             {CONFIG.name}
           </span>
           <p className="mt-4 text-lg text-[var(--ink)]">Happy Friendship Day</p>

@@ -144,6 +144,11 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html,
 body {
   margin: 0;
@@ -158,6 +163,34 @@ body {
 body {
   min-height: 100dvh;
   overflow-x: hidden;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 767px) {
+  body::before {
+    opacity: 0.015;
+  }
+
+  .animate-aurora {
+    animation-duration: 120s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora,
+  .animate-marquee,
+  .animate-marquee-vertical,
+  .animate-meteor {
+    animation: none !important;
+  }
 }
 
 ::selection {

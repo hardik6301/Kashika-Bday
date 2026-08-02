@@ -41,5 +41,7 @@ export const photos: MemoryPhoto[] = (photoList as string[]).map((src, i) => ({
 /** Curated subsets — kept light so the site stays buttery */
 export const featuredPhotos = photos.filter((_, i) => i % 5 === 0).slice(0, 9);
 export const carouselPhotos = photos.filter((_, i) => i % 6 === 1).slice(0, 8);
+/** Dense set for Memory Galaxy 3D orbit */
+export const galaxyPhotos = photos.filter((_, i) => i % 2 === 0).slice(0, 42);
 export const wallPhotos = photos.filter((_, i) => i % 3 === 0).slice(0, 18);
 export const marqueePhotos = photos.filter((_, i) => i % 7 === 0).slice(0, 10);
