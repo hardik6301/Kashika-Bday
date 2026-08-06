@@ -21,7 +21,7 @@ export const passport = {
   expiry: "Never",
   renewal: "Automatic",
   benefits: [
-    "Unlimited Roasting",
+    "Unlimited Teaaaaaa",
     "Unlimited Support",
     "Unlimited Memories",
     "Unlimited Food Eating",
