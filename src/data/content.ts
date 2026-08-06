@@ -90,7 +90,7 @@ export const letterLines = [
 export const roastMeters = [
   { label: "Drama Level", value: 99, display: "999%" },
   { label: "Sleep Level", value: 100, display: "100%" },
-  { label: "Junk Food Eater", value: 100, display: "100%" },
+  { label: "Tea Giver", value: 100, display: "9999%" },
   { label: "Reply Speed", value: 50, display: "Depends" },
   { label: "Mood Swings", value: 100, display: "Unlimited" },
 ];
